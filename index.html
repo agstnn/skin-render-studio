@@ -79,7 +79,7 @@ function addSkin(file){
   name.addEventListener('input',()=>item.name=name.value);
   remove.addEventListener('click',()=>{item.viewer?.dispose();URL.revokeObjectURL(item.url);skins=skins.filter(x=>x.id!==id);card.remove();updateGrid();});
   let rotated=false;rotate.addEventListener('click',()=>{rotated=!rotated;item.viewer.camera.position.set(rotated? -28:28,18,45);item.viewer.camera.lookAt(0,16,0);item.viewer.renderer.render(item.viewer.scene,item.viewer.camera);});
-  const viewer=new skinview3d.SkinViewer({canvas,width:220,height:260,skin:url,zoom:0.78, fov:32, background:document.getElementById('bg').value});
+  const viewer=new skinview3d.SkinViewer({canvas,width:220,height:260,skin:url,zoom:0.62, fov:32, background:document.getElementById('bg').value});
   item.viewer=viewer;viewer.animation=null;viewer.controls.enableRotate=true;viewer.controls.enableZoom=false;
   viewer.camera.position.set(28,18,45);viewer.camera.lookAt(0,16,0);
   skins.push(item);updateGrid();
@@ -110,13 +110,13 @@ document.getElementById('export').addEventListener('click',async()=>{
   const cellW=220,cellH=310,pad=20,title=document.getElementById('title').value.trim();
   const rows=Math.ceil(skins.length/cols),titleH=title?66:18;
   const out=document.createElement('canvas');out.width=(cols*cellW+pad*2)*scale;out.height=(rows*cellH+pad*2+titleH)*scale;
-  const ctx=out.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle=document.getElementById('bg').value;ctx.fillRect(0,0,out.width/scale,out.height/scale);
+  const ctx=out.getContext('2d');ctx.scale(scale,scale);ctx.imageSmoothingEnabled=false;ctx.fillStyle=document.getElementById('bg').value;ctx.fillRect(0,0,out.width/scale,out.height/scale);
   if(title){ctx.fillStyle='#17131f';ctx.font='bold 27px Arial';ctx.textAlign='center';ctx.fillText(title,(cols*cellW+pad*2)/2,43);}
   for(let i=0;i<skins.length;i++){
     const s=skins[i];s.viewer.renderer.render(s.viewer.scene,s.viewer.camera);
     const x=pad+(i%cols)*cellW,y=pad+titleH+Math.floor(i/cols)*cellH;
     // Use the live 3D canvas for each skin.
-    ctx.drawImage(s.canvas,x+10,y,cellW-20,cellH-75);
+    ctx.save();ctx.filter='contrast(1.12) saturate(1.14) brightness(0.97)';ctx.drawImage(s.canvas,x+10,y,cellW-20,cellH-75);ctx.restore();
     ctx.fillStyle='#111';ctx.textAlign='center';ctx.font='bold 25px Arial';ctx.fillText(s.name||'',x+cellW/2,y+cellH-39,cellW-8);
     ctx.fillStyle='#292536';ctx.font='20px Arial';ctx.fillText('slim — SD',x+cellW/2,y+cellH-12,cellW-8);
   }
