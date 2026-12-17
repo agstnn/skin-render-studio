@@ -13,9 +13,9 @@ main{max-width:1400px;margin:auto;padding:0 22px 40px;display:grid;grid-template
 label{display:block;font-size:13px;color:var(--muted);margin:14px 0 7px}input[type=text],input[type=number],select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#121520;color:var(--text);outline:none}input[type=color]{width:100%;height:40px;border:1px solid var(--line);border-radius:9px;background:#121520;padding:4px}
 input[type=file]{display:block;width:100%;font-size:12px;color:var(--muted)}.drop{border:1px dashed #7165a5;border-radius:12px;padding:16px;background:#a78bfa0b;text-align:center}.drop strong{display:block;margin-bottom:5px}.drop small{color:var(--muted);line-height:1.4}
 button{border:0;border-radius:10px;padding:11px 13px;font-weight:700;cursor:pointer;transition:.15s}button:hover{transform:translateY(-1px);filter:brightness(1.08)}.primary{background:var(--accent);color:#171324;width:100%;margin-top:15px}.secondary{background:#30364b;color:var(--text)}.danger{background:#482c3b;color:#ffdbe8}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint{font-size:12px;line-height:1.5;color:var(--muted);margin-top:12px}.status{font-size:12px;color:#c8bfff;min-height:18px;margin-top:10px}
-.previewhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}.previewhead h2{margin:0}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{padding:9px 12px}.grid{display:grid;grid-template-columns:repeat(5,minmax(115px,1fr));gap:12px}.card{min-width:0;background:#e5e0f5;border:1px solid #c7c0db;border-radius:10px;color:#15121d;padding:8px 7px 10px;text-align:center;overflow:hidden}.skinview{height:220px;width:100%;display:block;cursor:grab}.skinview:active{cursor:grabbing}.skinname{width:100%;border:0!important;background:transparent!important;color:#15121d!important;font-weight:800;text-align:center;font-size:18px;padding:3px!important}.skinmeta{font-size:12px;color:#373044;margin-top:1px}.cardtools{display:flex;justify-content:center;gap:5px;margin-top:6px}.cardtools button{font-size:11px;padding:5px 7px;background:#d2c9e8;color:#20182f}.empty{padding:48px 20px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}.empty b{display:block;color:var(--text);font-size:18px;margin-bottom:8px}
+.previewhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}.previewhead h2{margin:0}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{padding:9px 12px}.grid{display:grid;grid-template-columns:repeat(5,minmax(115px,1fr));gap:12px}.card{min-width:0;background:#e5e0f5;border:1px solid #c7c0db;border-radius:10px;color:#15121d;padding:8px 7px 10px;text-align:center;overflow:hidden}.skinview{height:280px;width:100%;display:block;cursor:grab;object-fit:contain}.skinview:active{cursor:grabbing}.skinname{width:100%;border:0!important;background:transparent!important;color:#15121d!important;font-weight:800;text-align:center;font-size:18px;padding:3px!important}.skinmeta{font-size:12px;color:#373044;margin-top:1px}.cardtools{display:flex;justify-content:center;gap:5px;margin-top:6px}.cardtools button{font-size:11px;padding:5px 7px;background:#d2c9e8;color:#20182f}.empty{padding:48px 20px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}.empty b{display:block;color:var(--text);font-size:18px;margin-bottom:8px}
 @media(max-width:1000px){main{grid-template-columns:1fr}.grid{grid-template-columns:repeat(4,minmax(110px,1fr))}}
-@media(max-width:650px){header{padding:22px 15px 15px}main{padding:0 15px 28px}.grid{grid-template-columns:repeat(2,minmax(120px,1fr))}.skinview{height:210px}}
+@media(max-width:650px){header{padding:22px 15px 15px}main{padding:0 15px 28px}.grid{grid-template-columns:repeat(2,minmax(120px,1fr))}.skinview{height:260px}}
 </style>
 </head>
 <body>
@@ -28,7 +28,7 @@ button{border:0;border-radius:10px;padding:11px 13px;font-weight:700;cursor:poin
     <h2>1. Tus skins</h2>
     <div class="drop">
       <strong>Subí archivos PNG</strong>
-      <small>Podés seleccionar varias skins a la vez. Se procesan en tu navegador.</small>
+      <small>Podés seleccionar varias skins a la vez. Se procesan en tu navegador y conservan el nombre del archivo.</small>
       <label for="files">Archivos de skins</label>
       <input id="files" type="file" accept="image/png,.png" multiple>
     </div>
@@ -49,7 +49,7 @@ button{border:0;border-radius:10px;padding:11px 13px;font-weight:700;cursor:poin
   </aside>
   <section class="panel">
     <div class="previewhead"><h2>2. Vista previa</h2><div class="actions"><button id="selectall" class="secondary">Seleccionar más skins</button></div></div>
-    <div id="empty" class="empty"><b>Todavía no hay skins</b>Subí archivos PNG para empezar a generar los renders.</div>
+    <div id="empty" class="empty"><b>Todavía no hay skins</b>Subí archivos PNG para empezar. Cada skin conservará el nombre de su archivo.</div>
     <div id="grid" class="grid"></div>
   </section>
 </main>
@@ -66,9 +66,9 @@ function setCardName(s,name){s.name=name;s.nameInput.value=name;}
 function addSkin(file){
   if(!file.type.includes('png')&&!file.name.toLowerCase().endsWith('.png'))return;
   const url=URL.createObjectURL(file), id=nextId++;
-  const item={id,file,url,name:`${document.getElementById('start').value} ${document.getElementById('prefix').value||'Alex'}`};
+  const item={id,file,url,name:file.name.replace(/\.png$/i,'')};
   const card=document.createElement('article');card.className='card';
-  const canvas=document.createElement('canvas');canvas.className='skinview';canvas.width=220;canvas.height=260;
+  const canvas=document.createElement('canvas');canvas.className='skinview';canvas.width=300;canvas.height=360;
   const name=document.createElement('input');name.type='text';name.className='skinname';name.value=item.name;name.setAttribute('aria-label','Nombre del skin');
   const meta=document.createElement('div');meta.className='skinmeta';meta.textContent='skin — 3D';
   const tools=document.createElement('div');tools.className='cardtools';
@@ -78,10 +78,10 @@ function addSkin(file){
   item.card=card;item.canvas=canvas;item.nameInput=name;
   name.addEventListener('input',()=>item.name=name.value);
   remove.addEventListener('click',()=>{item.viewer?.dispose();URL.revokeObjectURL(item.url);skins=skins.filter(x=>x.id!==id);card.remove();updateGrid();});
-  let rotated=false;rotate.addEventListener('click',()=>{rotated=!rotated;item.viewer.camera.position.set(rotated? -28:28,18,45);item.viewer.camera.lookAt(0,16,0);item.viewer.renderer.render(item.viewer.scene,item.viewer.camera);});
-  const viewer=new skinview3d.SkinViewer({canvas,width:220,height:260,skin:url,zoom:0.62, fov:32, background:document.getElementById('bg').value});
+  let rotated=false;rotate.addEventListener('click',()=>{rotated=!rotated;item.viewer.camera.position.set(rotated? -55:55,28,76);item.viewer.camera.lookAt(0,16,0);item.viewer.renderer.render(item.viewer.scene,item.viewer.camera);});
+  const viewer=new skinview3d.SkinViewer({canvas,width:300,height:360,skin:url,zoom:0.72,fov:28,background:document.getElementById('bg').value});
   item.viewer=viewer;viewer.animation=null;viewer.controls.enableRotate=true;viewer.controls.enableZoom=false;
-  viewer.camera.position.set(28,18,45);viewer.camera.lookAt(0,16,0);
+  viewer.camera.position.set(0,28,92);viewer.camera.lookAt(0,16,0);viewer.camera.fov=28;viewer.camera.updateProjectionMatrix();
   skins.push(item);updateGrid();
 }
 fileInput.addEventListener('change',async e=>{
@@ -107,7 +107,7 @@ document.getElementById('export').addEventListener('click',async()=>{
   setStatus('Preparando imagen…');
   await new Promise(r=>setTimeout(r,200));
   const scale=Number(document.getElementById('size').value)||2,cols=Number(document.getElementById('columns').value)||5;
-  const cellW=220,cellH=310,pad=20,title=document.getElementById('title').value.trim();
+  const cellW=220,cellH=350,pad=20,title=document.getElementById('title').value.trim();
   const rows=Math.ceil(skins.length/cols),titleH=title?66:18;
   const out=document.createElement('canvas');out.width=(cols*cellW+pad*2)*scale;out.height=(rows*cellH+pad*2+titleH)*scale;
   const ctx=out.getContext('2d');ctx.scale(scale,scale);ctx.imageSmoothingEnabled=false;ctx.fillStyle=document.getElementById('bg').value;ctx.fillRect(0,0,out.width/scale,out.height/scale);
@@ -116,9 +116,9 @@ document.getElementById('export').addEventListener('click',async()=>{
     const s=skins[i];s.viewer.renderer.render(s.viewer.scene,s.viewer.camera);
     const x=pad+(i%cols)*cellW,y=pad+titleH+Math.floor(i/cols)*cellH;
     // Use the live 3D canvas for each skin.
-    ctx.save();ctx.filter='contrast(1.12) saturate(1.14) brightness(0.97)';ctx.drawImage(s.canvas,x+10,y,cellW-20,cellH-75);ctx.restore();
-    ctx.fillStyle='#111';ctx.textAlign='center';ctx.font='bold 25px Arial';ctx.fillText(s.name||'',x+cellW/2,y+cellH-39,cellW-8);
-    ctx.fillStyle='#292536';ctx.font='20px Arial';ctx.fillText('slim — SD',x+cellW/2,y+cellH-12,cellW-8);
+    const imageW=cellW-34,imageH=292,ratio=Math.min(imageW/s.canvas.width,imageH/s.canvas.height);const drawW=s.canvas.width*ratio,drawH=s.canvas.height*ratio;ctx.drawImage(s.canvas,x+(cellW-drawW)/2,y+4+(imageH-drawH)/2,drawW,drawH);
+    ctx.fillStyle='#111';ctx.textAlign='center';ctx.font='bold 25px Arial';ctx.fillText(s.name||'',x+cellW/2,y+cellH-43,cellW-8);
+    ctx.fillStyle='#292536';ctx.font='20px Arial';ctx.fillText('slim — SD',x+cellW/2,y+cellH-15,cellW-8);
   }
   const a=document.createElement('a');a.download='minecraft-skin-renders.png';a.href=out.toDataURL('image/png');a.click();
   setStatus('¡Imagen PNG exportada!');
